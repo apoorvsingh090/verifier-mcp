@@ -10,7 +10,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import TypeVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -39,7 +41,10 @@ def write(root: Path, rel: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def timed(label: str, fn) -> tuple[float, object]:
+T = TypeVar("T")
+
+
+def timed(label: str, fn: Callable[[], T]) -> tuple[float, T]:
     start = time.perf_counter()
     result = fn()
     elapsed = time.perf_counter() - start
