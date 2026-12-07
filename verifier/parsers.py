@@ -26,7 +26,7 @@ def parse_ruff(stdout: str, root: Path) -> list[Failure]:
     failures: list[Failure] = []
     for item in items:
         code = item.get("code") or ""
-        if not code or code == "E999":  # syntax errors carry no rule code
+        if not code or code in {"E999", "invalid-syntax"}:  # syntax errors (code varies by ruff version)
             severity = CRASH
         elif _RUFF_STYLE.match(code):
             severity = STYLE

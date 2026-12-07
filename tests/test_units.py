@@ -88,9 +88,11 @@ class ParserTests(unittest.TestCase):
              "location": {"row": 9, "column": 1}},
             {"code": None, "message": "SyntaxError: bad", "filename": str(root / "b.py"),
              "location": {"row": 1, "column": 1}},
+            {"code": "invalid-syntax", "message": "Expected `)`, found newline", "filename": str(root / "b.py"),
+             "location": {"row": 2, "column": 1}},
         ])
         found = parse_ruff(payload, root)
-        self.assertEqual([f.severity for f in found], [LINT, STYLE, CRASH])
+        self.assertEqual([f.severity for f in found], [LINT, STYLE, CRASH, CRASH])
         self.assertEqual((found[0].file, found[0].line), ("a.py", 3))
         self.assertTrue(found[0].message.startswith("F401"))
 
