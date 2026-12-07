@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,13 +7,15 @@ name = "verifier-mcp"
 version = "0.1.0"
 description = "Deterministic, zero-token verification of AI agent edits (hook + MCP server)"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.2"]
+mcp = ["mcp>=1.2,<3"]
 checks = ["ruff", "mypy", "pytest"]
-dev = ["ruff", "mypy", "pytest", "mcp>=1.2"]
+dev = ["ruff", "mypy", "pytest", "mcp>=1.2,<3"]
 
 [project.scripts]
 verifier = "verifier.cli:main"

@@ -1,5 +1,7 @@
 # verifier-mcp
 
+[![CI](https://github.com/apoorvsingh090/verifier-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/apoorvsingh090/verifier-mcp/actions/workflows/ci.yml)
+
 Deterministic, zero-token verification of AI agent edits for Python projects.
 
 After every edit the agent makes, this tool runs local checks (ruff, mypy, pytest) and tells the agent
@@ -139,13 +141,20 @@ ruff/mypy/pytest; `tests/test_mcp.py` covers the MCP tool functions, server cons
 real stdio-client round-trip.
 
 Verified against: Python 3.12 and 3.14, ruff 0.7.4 and 0.17.6, mypy 2.4.x, pytest 8.4 and 9.2,
-MCP SDK 2.3 (the SDK v1 `FastMCP` import path is kept working via a fallback, but the client test
-ran on v2), and `dmypy` daemon mode smoke-tested. On the benchmark project a small edit checks in
+MCP SDK 2.3, and `dmypy` daemon mode smoke-tested. On the benchmark project a small edit checks in
 ~0.6–1.6s (cold-cache first run is slower). If a future tool version changes its output format, the
 real-tool tests are the ones that will fail first.
+
+CI (`.github/workflows/ci.yml`) runs the full suite on Python 3.11–3.14 × Ubuntu/Windows with the
+latest MCP SDK 2.x, plus a dedicated job that pins MCP SDK 1.x and re-runs the MCP tests and mypy
+against the v1 `FastMCP` code path, so both supported SDK majors stay exercised.
 
 ## Not in v1
 
 LLM-based review, formal verification, languages other than Python, mutation testing (mutmut),
 property-based tests (Hypothesis), pytest-testmon, and the text checks (quote grounding, diff
 validation) discussed in the design.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

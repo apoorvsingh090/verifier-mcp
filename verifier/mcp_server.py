@@ -65,7 +65,10 @@ def _server_class():  # pragma: no cover - exercised via build_server tests when
             return getattr(importlib.import_module(module_name), attr)
         except (ImportError, AttributeError):
             continue
-    raise SystemExit("The MCP SDK is not installed. Run: pip install 'verifier-mcp[mcp]'")
+    raise SystemExit(
+        "The MCP SDK is not installed or an unsupported version is present "
+        "(need mcp>=1.2,<3). Run: pip install 'verifier-mcp[mcp]'"
+    )
 
 
 def build_server(root: Path):
