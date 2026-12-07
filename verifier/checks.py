@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import os
 import re
 import sys
 import tempfile
@@ -115,7 +116,11 @@ class PytestCheck(Check):
             args = ["-q", "--tb=short", "--no-header", "-p", "no:cacheprovider", f"--junitxml={junit}"]
             if targets:
                 args += targets
-            rc, out, err = run_cmd(cmd + args, root, self.cfg.timeout)
+            # Fresh bytecode cache per run: a .pyc stores source mtime to 1s
+            # granularity, so a rapid same-size edit could otherwise reuse
+            # stale bytecode and mask the very change being verified.
+            env = {**os.environ, "PYTHONPYCACHEPREFIX": str(Path(tmp) / "pycache")}
+            rc, out, err = run_cmd(cmd + args, root, self.cfg.timeout, env=env)
             xml = junit.read_text(encoding="utf-8", errors="replace") if junit.is_file() else ""
         failures = parse_junit(xml, root) if xml else []
         scope = set(targets) if targets else None

@@ -7,6 +7,7 @@ failures, and a broken test is reported in a few lines.
 """
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -80,6 +81,21 @@ class RealToolsTests(unittest.TestCase):
         text = format_report(result)
         self.assertLess(len(text.splitlines()), 30)
         self.assertIn("test_ok", text)
+
+    def test_rapid_same_size_edit_is_not_masked_by_stale_pyc(self):
+        # A .pyc records source mtime to 1s granularity + size. Rewriting a
+        # file with same-size content and the *same* mtime must still be seen
+        # by the next run (fresh PYTHONPYCACHEPREFIX per pytest invocation).
+        write(self.root, "src/calc.py", CLEAN_CALC)
+        run_verification(self.root, self.cfg)  # baseline (clean)
+        path = self.root / "src/calc.py"
+        before = path.stat()
+        write(self.root, "src/calc.py", CLEAN_CALC.replace("a + b", "a - b"))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        self.assertEqual(path.stat().st_size, before.st_size)
+        result = run_verification(self.root, self.cfg, files=["src/calc.py"])
+        new_keys = {(f.check, f.function) for f in result.new}
+        self.assertIn(("pytest", "test_ok"), new_keys, format_report(result))
 
     def test_syntax_error_is_a_crash_and_stays_short(self):
         write(self.root, "src/calc.py", CLEAN_CALC)

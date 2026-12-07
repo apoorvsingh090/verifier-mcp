@@ -4,6 +4,8 @@ exercised against the real tools in test_real_tools.py (skipped when absent).
 from __future__ import annotations
 
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +15,7 @@ from verifier.fingerprint import enclosing_function, fingerprint, normalise_mess
 from verifier.models import CRASH, LINT, STYLE, TEST, TOOL_ERROR, TYPE, Failure, VerifyResult
 from verifier.parsers import parse_junit, parse_mypy, parse_ruff
 from verifier.report import format_report
+from verifier.util import run_cmd
 
 from .helpers import write
 
@@ -63,6 +66,16 @@ class FingerprintTests(unittest.TestCase):
             self.assertEqual(enclosing_function(root, "m.py", 5), "inner")
             self.assertEqual(enclosing_function(root, "m.py", 6), "outer")
             self.assertEqual(enclosing_function(root, "m.py", 1), "")
+
+
+class UtilTests(unittest.TestCase):
+    def test_run_cmd_passes_env(self):
+        env = {**os.environ, "VERIFIER_TEST_ENV": "present"}
+        rc, out, _ = run_cmd(
+            [sys.executable, "-c", "import os,sys; sys.stdout.write(os.environ.get('VERIFIER_TEST_ENV', 'missing'))"],
+            Path("."), 30, env=env,
+        )
+        self.assertEqual((rc, out), (0, "present"))
 
 
 class ParserTests(unittest.TestCase):

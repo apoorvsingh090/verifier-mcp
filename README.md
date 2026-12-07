@@ -89,6 +89,8 @@ for the checks you want, and a missing tool is reported instead of silently pass
 - **Affected tests**: changed test files, plus test files that import a changed module, directly or
   through up to 3 hops (matched by module name, so it errs towards running more). If nothing maps,
   the full suite runs (`unmapped_tests = "all"`). A changed `conftest.py` also runs everything.
+  Pytest runs with a fresh `PYTHONPYCACHEPREFIX`, so a rapid same-size edit can't be masked by a
+  stale `.pyc` (whose recorded mtime only has 1-second granularity).
 - **Tool failures are never green**: if a tool crashes, times out or prints something unreadable, that
   is reported as a new failure and is never stored in the baseline — including on the `init`/`accept`
   run that records the baseline, whose report lists the broken tool explicitly.

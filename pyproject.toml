@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verifier-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Deterministic, zero-token verification of AI agent edits (hook + MCP server)"
 readme = "README.md"
 license = "MIT"

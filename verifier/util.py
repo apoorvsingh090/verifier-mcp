@@ -99,10 +99,10 @@ def changed_py_files(root: Path, exclude: list[str]) -> list[str] | None:
 
 # -------------------------------------------------------------- subprocess
 
-def run_cmd(cmd: list[str], cwd: Path, timeout: int) -> tuple[int, str, str]:
+def run_cmd(cmd: list[str], cwd: Path, timeout: int, env: dict[str, str] | None = None) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(
-            cmd, cwd=cwd, capture_output=True, text=True,
+            cmd, cwd=cwd, capture_output=True, text=True, env=env,
             encoding="utf-8", errors="replace", timeout=timeout,
         )
     except subprocess.TimeoutExpired:
