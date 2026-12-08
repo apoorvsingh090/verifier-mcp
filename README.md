@@ -58,6 +58,10 @@ for the checks you want, and a missing tool is reported instead of silently pass
    ```
 
    Tools: `verify_changes`, `show_baseline`, `accept_baseline`, `deep_check`.
+   `verify_changes` and `deep_check` never create a baseline themselves — call `accept_baseline`
+   (or `verifier init`) first, so a broken starting state can't silently become the baseline.
+   Both accept per-call `checks` (comma-separated subset) and `max_failures` options. `deep_check`
+   is a full-project run of the same configured checks (no mutation/property testing yet).
 
 4. When you approve the agent's work, update the baseline: `verifier accept`.
 

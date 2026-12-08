@@ -45,6 +45,29 @@ class PlainFunctionTests(unittest.TestCase):
         text = deep_check(self.root)
         self.assertIn("FAIL: 1 new, 1 pre-existing, 0 fixed", text)
 
+    def test_verify_and_deep_do_not_create_baseline(self):
+        self.assertIn("no baseline", verify_changes(self.root, files=["src/calc.py"]))
+        self.assertIn("accept_baseline", verify_changes(self.root, files=["src/calc.py"]))
+        self.assertIn("no baseline", deep_check(self.root))
+        self.assertFalse((self.root / ".verifier" / "baseline.json").exists())
+        # accept_baseline is the explicit creation path.
+        self.assertIn("baseline created", accept_baseline(self.root))
+        self.assertTrue((self.root / ".verifier" / "baseline.json").is_file())
+
+    def test_per_call_checks_and_max_failures_overrides(self):
+        write(self.root, "pyproject.toml",
+              '[tool.verifier]\nchecks = ["fake_lint", "fake_test"]\nfail_fast = false\n')
+        accept_baseline(self.root)
+        write(self.root, "src/calc.py", "def add(a, b):\n    return a + b  # BUG\n    # TESTFAIL\n")
+
+        text = verify_changes(self.root, files=["src/calc.py"], checks="fake_lint, fake_test", max_failures=1)
+        self.assertIn("[test]", text)  # severity order: test before lint
+        self.assertIn("... plus 1 more new", text)
+
+        text = verify_changes(self.root, files=["src/calc.py"], checks="fake_test")
+        self.assertIn("[test] src/calc.py:3", text)
+        self.assertNotIn("[lint]", text)
+
     def test_corrupt_baseline_is_an_error_string_not_an_exception(self):
         write(self.root, ".verifier/baseline.json", "{not json")
         for fn in (show_baseline, accept_baseline, deep_check):
@@ -119,6 +142,9 @@ class StdioClientTests(unittest.TestCase):
                             return res.content[0].text if res.content else ""
 
                         out = {}
+                        out["verify_no_baseline"] = text_of(
+                            await session.call_tool("verify_changes", {"files": ["src/calc.py"]})
+                        )
                         out["accept"] = text_of(await session.call_tool("accept_baseline", {}))
                         out["show"] = text_of(await session.call_tool("show_baseline", {}))
                         write(root, "src/calc.py", "import json\n\ndef add(a, b):\n    return a + b\n")
@@ -126,6 +152,8 @@ class StdioClientTests(unittest.TestCase):
                         return out
 
             out = asyncio.run(run())
+            self.assertIn("no baseline", out["verify_no_baseline"])
+            self.assertIn("accept_baseline", out["verify_no_baseline"])
             self.assertIn("baseline created: 1 existing issues (ruff 1)", out["accept"])
             self.assertEqual(out["show"], "baseline: 1 issues (ruff 1)")
             self.assertIn("FAIL:", out["verify"])  # the new unused import
