@@ -51,7 +51,12 @@ class Baseline:
         path = self.path(root)
         path.parent.mkdir(parents=True, exist_ok=True)
         payload = {"version": BASELINE_VERSION, "entries": self.entries}
-        path.write_text(json.dumps(payload, indent=1, sort_keys=True), encoding="utf-8")
+        # Atomic: write to a sibling temp file, then rename over the old
+        # baseline. A crash mid-write must not corrupt the only baseline
+        # (Baseline.load would then refuse every subsequent verify).
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(payload, indent=1, sort_keys=True), encoding="utf-8")
+        tmp.replace(path)
 
     def count(self, fp: str) -> int:
         return int(self.entries.get(fp, {}).get("count", 0))
